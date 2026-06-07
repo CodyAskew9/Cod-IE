@@ -1,0 +1,116 @@
+{
+  "name": "Python basics",
+  "description": "This is all of the basic Python we learn together in class ",
+  "lessons": [
+    {
+      "name": "Hello world",
+      "slug": "hello-world",
+      "materials": [
+        {
+          "name": "My First Python Code",
+          "slug": "my-first-python-code"
+        },
+        {
+          "name": "Learning to print",
+          "slug": "learning-to-print"
+        }
+      ]
+    },
+    {
+      "name": "Variables",
+      "slug": "variables",
+      "materials": [
+        {
+          "name": "Forget about zero",
+          "slug": "forget-about-zero"
+        },
+        {
+          "name": "Pickles can be anything!!!",
+          "slug": "pickles-can-be-anything"
+        },
+        {
+          "name": "Make a variable",
+          "slug": "make-a-variable"
+        },
+        {
+          "name": "Input and output",
+          "slug": "input-and-output"
+        },
+        {
+          "name": "I have a list",
+          "slug": "i-have-a-list"
+        },
+        {
+          "name": "What goes in must come out!",
+          "slug": "what-goes-in-must-come-out"
+        },
+        {
+          "name": "Make a list",
+          "slug": "make-a-list"
+        }
+      ]
+    },
+    {
+      "name": "List/array",
+      "slug": "list-array",
+      "materials": [
+        {
+          "name": "Don't forget the milk",
+          "slug": "dont-forget-the-milk"
+        }
+      ]
+    },
+    {
+      "name": "OOP",
+      "slug": "oop",
+      "materials": [
+        {
+          "name": "Object Oriented Programming",
+          "slug": "object-oriented-programming"
+        },
+        {
+          "name": "Gotta code them all!",
+          "slug": "gotta-code-them-all"
+        }
+      ]
+    },
+    {
+      "name": "Loops",
+      "slug": "loops",
+      "materials": [
+        {
+          "name": "Again and again and again",
+          "slug": "again-and-again-and-again"
+        }
+      ]
+    },
+    {
+      "name": "Functions",
+      "slug": "functions",
+      "materials": [
+        {
+          "name": "How to be a lazy developer",
+          "slug": "how-to-be-a-lazy-developer"
+        }
+      ]
+    },
+    {
+      "name": "Turtles",
+      "slug": "turtles",
+      "materials": [
+        {
+          "name": "I like turtles",
+          "slug": "i-like-turtles"
+        },
+        {
+          "name": "Turtle Power",
+          "slug": "turtle-power"
+        },
+        {
+          "name": "Game skeleton",
+          "slug": "game-skeleton"
+        }
+      ]
+    }
+  ]
+}

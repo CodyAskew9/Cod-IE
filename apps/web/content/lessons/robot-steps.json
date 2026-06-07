@@ -1,0 +1,62 @@
+{
+  "id": "robot-steps",
+  "title": "Order the Robot",
+  "description": "Learn that computers follow steps in order — just like a recipe!",
+  "gradeBand": "g3-4",
+  "estimatedMinutes": 25,
+  "unit": "Sequences",
+  "standards": ["CSTA 1A-AP-08", "CSTA 1A-AP-09"],
+  "steps": [
+    {
+      "id": "hook-1",
+      "kind": "hook",
+      "title": "Meet Beep!",
+      "emoji": "🤖",
+      "body": "Beep is a robot who only does what you tell him — in the right order. Today you'll be Beep's programmer!"
+    },
+    {
+      "id": "teach-1",
+      "kind": "teach",
+      "title": "Steps in Order",
+      "body": "A sequence means doing things one after another. If Beep tries to sit before standing up, he might tip over!",
+      "tip": "Think: first, next, then."
+    },
+    {
+      "id": "activity-1",
+      "kind": "activity",
+      "title": "Wake Up Beep",
+      "activity": {
+        "type": "drag_order",
+        "prompt": "Drag the steps into the order Beep should follow to get ready for school.",
+        "items": ["Eat breakfast", "Wake up", "Brush teeth", "Put on backpack"],
+        "correctOrder": ["Wake up", "Brush teeth", "Eat breakfast", "Put on backpack"]
+      }
+    },
+    {
+      "id": "quiz-1",
+      "kind": "quiz",
+      "title": "Quick Check",
+      "activity": {
+        "type": "multiple_choice",
+        "prompt": "What happens if Beep puts on his backpack BEFORE waking up?",
+        "options": [
+          { "id": "a", "label": "It works perfectly", "imageEmoji": "✅" },
+          { "id": "b", "label": "The steps are out of order", "imageEmoji": "🔀" },
+          { "id": "c", "label": "Beep runs faster", "imageEmoji": "⚡" }
+        ],
+        "correctOptionId": "b"
+      }
+    },
+    {
+      "id": "reflect-1",
+      "kind": "reflect",
+      "title": "How do you feel?",
+      "prompt": "How confident do you feel about putting steps in order?",
+      "choices": [
+        { "id": "great", "emoji": "🌟", "label": "I got it!" },
+        { "id": "ok", "emoji": "👍", "label": "Pretty good" },
+        { "id": "help", "emoji": "🙋", "label": "I want help" }
+      ]
+    }
+  ]
+}
