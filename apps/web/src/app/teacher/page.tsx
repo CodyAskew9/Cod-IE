@@ -180,7 +180,7 @@ export default async function TeacherDashboardPage() {
         <h2 className="font-bold text-slate-900">{course.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{course.description}</p>
         <p className="mt-2 text-xs text-slate-500">
-          {lessons.length} Trinket lessons in{" "}
+          {lessons.length} Python lessons in{" "}
           <code className="text-xs">lessons_in_html/</code>
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">

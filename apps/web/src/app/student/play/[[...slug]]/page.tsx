@@ -45,7 +45,7 @@ export default async function PlayLessonPage({
     return (
       <AppShell
         title={catalog.title}
-        subtitle={`${catalog.unit} · Trinket lesson`}
+        subtitle={`${catalog.unit} · Python lesson`}
         theme="kid"
       >
         <HtmlLessonViewer

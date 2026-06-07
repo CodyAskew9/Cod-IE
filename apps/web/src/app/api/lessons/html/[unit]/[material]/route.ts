@@ -1,3 +1,5 @@
+import { LESSON_HTML_CSP } from "@/lib/lesson-html-csp";
+import { patchLessonHtml } from "@/lib/patch-lesson-html";
 import { readHtmlLesson } from "@/lib/html-lessons";
 import { NextResponse } from "next/server";
 
@@ -11,16 +13,12 @@ export async function GET(
     return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
   }
 
-  const patched = html.replace(
-    /<head([^>]*)>/i,
-    `<head$1><base target="_blank" />`,
-  );
+  const patched = await patchLessonHtml(html);
 
   return new NextResponse(patched, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Security-Policy":
-        "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-src https://trinket.io https://*.trinket.io;",
+      "Content-Security-Policy": LESSON_HTML_CSP,
     },
   });
 }

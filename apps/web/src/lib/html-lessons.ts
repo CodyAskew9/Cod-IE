@@ -4,6 +4,12 @@ import { z } from "zod";
 
 const htmlRoot = path.join(process.cwd(), "lessons_in_html");
 
+/** Legacy slugs from before spelling/renames — keeps old DB assignments working */
+const MATERIAL_SLUG_ALIASES: Record<string, string> = {
+  "leaning-to-print": "learning-to-print",
+  "forgot-about-zero": "forget-about-zero",
+};
+
 const htmlCourseSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -23,14 +29,18 @@ const htmlCourseSchema = z.object({
 
 export type HtmlCourse = z.infer<typeof htmlCourseSchema>;
 
+export function normalizeMaterialSlug(slug: string) {
+  return MATERIAL_SLUG_ALIASES[slug] ?? slug;
+}
+
 export function htmlLessonId(unitSlug: string, materialSlug: string) {
-  return `${unitSlug}/${materialSlug}`;
+  return `${unitSlug}/${normalizeMaterialSlug(materialSlug)}`;
 }
 
 export function parseHtmlLessonId(id: string): { unitSlug: string; materialSlug: string } | null {
   const parts = id.split("/");
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
-  return { unitSlug: parts[0], materialSlug: parts[1] };
+  return { unitSlug: parts[0], materialSlug: normalizeMaterialSlug(parts[1]) };
 }
 
 export async function getHtmlCourse(): Promise<HtmlCourse> {
@@ -42,6 +52,7 @@ export async function resolveHtmlLessonFile(
   unitSlug: string,
   materialSlug: string,
 ): Promise<string | null> {
+  const normalized = normalizeMaterialSlug(materialSlug);
   const entries = await fs.readdir(htmlRoot, { withFileTypes: true });
   const unitDir = entries.find(
     (e) => e.isDirectory() && (e.name === unitSlug || e.name.endsWith(`-${unitSlug}`)),
@@ -50,13 +61,11 @@ export async function resolveHtmlLessonFile(
 
   const unitPath = path.join(htmlRoot, unitDir.name);
   const files = await fs.readdir(unitPath);
-  const htmlFile = files.find(
-    (f) =>
-      f.endsWith(".html") &&
-      (f === `${materialSlug}.html` ||
-        f.endsWith(`-${materialSlug}.html`) ||
-        f.includes(materialSlug)),
-  );
+  const htmlFile = files.find((f) => {
+    if (!f.endsWith(".html")) return false;
+    if (f === `${normalized}.html` || f.endsWith(`-${normalized}.html`)) return true;
+    return false;
+  });
   if (!htmlFile) return null;
   return path.join(unitPath, htmlFile);
 }
@@ -91,8 +100,9 @@ export async function listHtmlCatalogLessons() {
 export async function getHtmlCatalogLesson(id: string) {
   const parsed = parseHtmlLessonId(id);
   if (!parsed) return null;
+  const canonicalId = htmlLessonId(parsed.unitSlug, parsed.materialSlug);
   const lessons = await listHtmlCatalogLessons();
-  return lessons.find((l) => l.id === id) ?? null;
+  return lessons.find((l) => l.id === canonicalId) ?? null;
 }
 
 export async function getAllHtmlLessonIds() {

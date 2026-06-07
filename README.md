@@ -39,11 +39,14 @@ apps/web/
 
 ## Adding a lesson
 
-**Trinket HTML (primary):**
+**HTML lessons (primary):**
 
-1. Export your lesson HTML into `apps/web/lessons_in_html/{unit-folder}/`.
+Lessons in `apps/web/lessons_in_html/` are served with **Cod-IE's built-in Python runner** (Skulpt). Trinket embeds are converted automatically at serve time — no Trinket account or internet dependency for code execution.
+
+1. Add lesson HTML to `apps/web/lessons_in_html/{unit-folder}/`.
 2. Register it in `apps/web/lessons_in_html/course.json`.
-3. Re-run `npm run db:seed` to assign new lessons to the demo class (or use the assignment UI when available).
+3. For hosted Trinket projects (not inline `#code=`), add the Python source to `apps/web/content/python-snippets.json`.
+4. Re-run `npm run db:seed` to assign new lessons to the demo class.
 
 **JSON step lessons (optional):** add files under `content/lessons/` per `src/lib/lesson-schema.ts`.
 

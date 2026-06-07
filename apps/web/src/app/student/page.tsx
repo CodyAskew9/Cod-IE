@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { encodeLessonPath, listCatalogLessons } from "@/lib/catalog-lesson";
+import { htmlLessonId, parseHtmlLessonId } from "@/lib/html-lessons";
 import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ProgressStatus, Role } from "@/generated/prisma/enums";
@@ -36,9 +37,14 @@ export default async function StudentHomePage() {
     assignedLessonIds = assignments.map((a) => a.lessonId);
   }
 
+  const assignedCanonical = assignedLessonIds.map((id) => {
+    const parsed = parseHtmlLessonId(id);
+    return parsed ? htmlLessonId(parsed.unitSlug, parsed.materialSlug) : id;
+  });
+
   const visibleLessons =
-    assignedLessonIds.length > 0
-      ? lessons.filter((l) => assignedLessonIds.includes(l.id))
+    assignedCanonical.length > 0
+      ? lessons.filter((l) => assignedCanonical.includes(l.id))
       : lessons;
 
   return (

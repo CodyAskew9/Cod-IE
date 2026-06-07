@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cod-IE Python</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-height: 380px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #312e81;
+        color: white;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        margin-right: auto;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .run-btn {
+        background: #fbbf24;
+        color: #451a03;
+      }
+      .reset-btn {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+      }
+      .editor {
+        width: 100%;
+        min-height: 140px;
+        flex: 1;
+        resize: vertical;
+        border: 0;
+        border-bottom: 2px solid #c7d2fe;
+        padding: 12px;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.45;
+        background: #fff;
+      }
+      .output-wrap {
+        background: #0f172a;
+        color: #e2e8f0;
+        min-height: 88px;
+        max-height: 160px;
+        overflow: auto;
+        padding: 10px 12px;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      .output-wrap:empty::before {
+        content: "Output will appear here when you press Run.";
+        color: #64748b;
+      }
+      .turtle-wrap {
+        display: none;
+        background: #fff;
+        border-top: 2px solid #c7d2fe;
+        padding: 8px;
+        text-align: center;
+      }
+      .turtle-wrap.active { display: block; }
+      #codie-turtle-canvas {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+      }
+      .hint {
+        font-size: 12px;
+        color: #cbd5e1;
+        padding: 0 12px 8px;
+        background: #0f172a;
+      }
+      .input-bar {
+        display: none;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #1e293b;
+        border-top: 1px solid #334155;
+      }
+      .input-bar.active {
+        display: flex;
+        align-items: center;
+      }
+      .input-bar label {
+        color: #e2e8f0;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .input-bar input {
+        flex: 1;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      .input-bar button {
+        background: #4f46e5;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="toolbar">
+        <span class="brand">Cod-IE Python</span>
+        <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+        <button type="button" class="run-btn" id="run-btn">Run</button>
+      </div>
+      <textarea class="editor" id="editor" spellcheck="false"></textarea>
+      <div class="output-wrap" id="output"></div>
+      <div class="hint" id="hint"></div>
+      <div class="input-bar" id="input-bar">
+        <label id="input-label" for="input-field">Input</label>
+        <input id="input-field" type="text" />
+        <button type="button" id="input-submit">OK</button>
+      </div>
+      <div class="turtle-wrap" id="turtle-wrap">
+        <div id="codie-turtle-canvas"></div>
+      </div>
+    </div>
+
+    <script src="/runner/vendor/skulpt.min.js"></script>
+    <script src="/runner/vendor/skulpt-stdlib.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const initialCode = decodeCodeParam(params.get("code") || "");
+      const mode = params.get("mode") || "auto";
+      const editor = document.getElementById("editor");
+      const output = document.getElementById("output");
+      const turtleWrap = document.getElementById("turtle-wrap");
+      const hint = document.getElementById("hint");
+      const inputBar = document.getElementById("input-bar");
+      const inputField = document.getElementById("input-field");
+      const inputLabel = document.getElementById("input-label");
+      let inputResolver = null;
+
+      editor.value = initialCode || 'print("Hello from Cod-IE!")';
+
+      function decodeCodeParam(value) {
+        if (!value) return "";
+        try {
+          const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+          const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+          return decodeURIComponent(
+            Array.prototype.map
+              .call(atob(padded), (c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+              .join("")
+          );
+        } catch (e) {
+          try {
+            return decodeURIComponent(value);
+          } catch {
+            return value;
+          }
+        }
+      }
+
+      function encodeForShare(code) {
+        return btoa(
+          encodeURIComponent(code).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+            String.fromCharCode(parseInt(p1, 16))
+          )
+        )
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/g, "");
+      }
+
+      function usesTurtle(code) {
+        return /import\s+turtle|from\s+turtle/.test(code);
+      }
+
+      function configureTurtle(enabled) {
+        if (enabled) {
+          turtleWrap.classList.add("active");
+          (Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = "codie-turtle-canvas";
+          hint.textContent = "Click the gray area, then use arrow keys if your program listens for them.";
+        } else {
+          turtleWrap.classList.remove("active");
+          hint.textContent = "Edit the code and press Run. Use input() when your program asks questions.";
+        }
+      }
+
+      function builtinRead(x) {
+        if (Sk.builtinFiles === undefined || Sk.builtinFiles.files[x] === undefined) {
+          throw new Error("File not found: '" + x + "'");
+        }
+        return Sk.builtinFiles.files[x];
+      }
+
+      function inputfun(prompt) {
+        return new Promise((resolve) => {
+          inputResolver = resolve;
+          inputLabel.textContent = prompt || "Input:";
+          inputField.value = "";
+          inputBar.classList.add("active");
+          inputField.focus();
+        });
+      }
+
+      document.getElementById("input-submit").addEventListener("click", () => {
+        if (inputResolver) {
+          const value = inputField.value;
+          inputBar.classList.remove("active");
+          const resolve = inputResolver;
+          inputResolver = null;
+          resolve(value);
+        }
+      });
+
+      inputField.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("input-submit").click();
+        }
+      });
+
+      async function runCode() {
+        output.textContent = "";
+        const code = editor.value;
+        const turtleMode = mode === "turtle" || (mode === "auto" && usesTurtle(code));
+        configureTurtle(turtleMode);
+
+        Sk.configure({
+          output: (text) => {
+            output.textContent += text;
+          },
+          read: builtinRead,
+          inputfun,
+          inputfunTakesPrompt: true,
+          python3: true,
+          __future__: Sk.python3,
+        });
+
+        try {
+          await Sk.misceval.asyncToPromise(() =>
+            Sk.importMainWithBody("<stdin>", false, code, true)
+          );
+        } catch (err) {
+          output.textContent += "\n" + err.toString();
+        }
+      }
+
+      document.getElementById("run-btn").addEventListener("click", runCode);
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        editor.value = initialCode || editor.value;
+        output.textContent = "";
+        turtleWrap.classList.remove("active");
+        document.getElementById("codie-turtle-canvas").innerHTML = "";
+      });
+
+      configureTurtle(mode === "turtle" || usesTurtle(editor.value));
+
+      if (params.get("autorun") === "1") {
+        runCode();
+      }
+    </script>
+  </body>
+</html>

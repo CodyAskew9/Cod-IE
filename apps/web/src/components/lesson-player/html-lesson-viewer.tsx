@@ -44,7 +44,7 @@ export function HtmlLessonViewer({
           title="Lesson"
           src={src}
           className="h-[min(80vh,900px)] w-full border-0"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+          sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
         />
       </div>
 
@@ -55,7 +55,7 @@ export function HtmlLessonViewer({
           </p>
         ) : (
           <p className="text-slate-600">
-            When you finish the Trinket activities, tap the button so your teacher
+            When you finish the coding activities, tap the button so your teacher
             can see your progress.
           </p>
         )}
